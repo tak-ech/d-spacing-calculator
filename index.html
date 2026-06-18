@@ -2,30 +2,37 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+
+  <!-- ★これが超重要（スマホ対応の基本） -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>d-spacing calculator for powder XRD pattern</title>
 
   <style>
     body {
       font-family: Arial, sans-serif;
-      margin: 40px;
+      margin: 10px;
       background-color: #f4f6f8;
     }
 
     h2 {
       color: #2c3e50;
+      font-size: 1.4em;
     }
 
     .container {
       background: white;
-      padding: 20px;
+      padding: 15px;
       border-radius: 10px;
-      width: 520px;
+      max-width: 600px;  /* PC用上限 */
+      margin: auto;
       box-shadow: 0 4px 10px rgba(0,0,0,0.1);
     }
 
     input, textarea {
       width: 100%;
-      padding: 8px;
+      padding: 10px;
+      font-size: 16px; /* スマホで重要 */
       margin-top: 5px;
       margin-bottom: 15px;
       border-radius: 5px;
@@ -33,7 +40,9 @@
     }
 
     button {
-      padding: 10px 15px;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
       background-color: #3498db;
       color: white;
       border: none;
@@ -41,29 +50,22 @@
       cursor: pointer;
     }
 
-    button:hover {
-      background-color: #2980b9;
-    }
-
     table {
       width: 100%;
       border-collapse: collapse;
       margin-top: 20px;
+      font-size: 14px;
     }
 
-    table, th, td {
+    th, td {
       border: 1px solid #ccc;
+      padding: 6px;
+      text-align: center;
     }
 
     th {
       background-color: #3498db;
       color: white;
-      padding: 8px;
-    }
-
-    td {
-      text-align: center;
-      padding: 8px;
     }
 
     .error {
@@ -73,9 +75,24 @@
 
     .footer {
       margin-top: 20px;
-      font-size: 0.9em;
+      font-size: 0.8em;
       color: #555;
       text-align: center;
+    }
+
+    /* ★スマホ用レイアウト調整 */
+    @media (max-width: 600px) {
+      h2 {
+        font-size: 1.2em;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      th, td {
+        padding: 4px;
+      }
     }
   </style>
 </head>
@@ -89,7 +106,7 @@
     <input type="text" id="lambda" value="1.54">
 
     <label>2θ values (degrees, comma or line separated):</label>
-    <textarea id="twotheta" rows="4" placeholder="e.g. 27.36, 31.45 or line separated"></textarea>
+    <textarea id="twotheta" rows="4"></textarea>
 
     <button onclick="calculate()">Calculate</button>
 
@@ -99,9 +116,9 @@
       <thead>
         <tr>
           <th>Peak</th>
-          <th>2θ (deg)</th>
-          <th>θ (deg)</th>
-          <th>d-spacing (Å)</th>
+          <th>2θ</th>
+          <th>θ</th>
+          <th>d (Å)</th>
         </tr>
       </thead>
       <tbody></tbody>
@@ -155,7 +172,6 @@
       values.forEach((val, i) => {
         const valNum = parseFloat(val);
         const sigTheta = countSigFigs(val);
-
         const sigFinal = Math.min(lambdaSig, sigTheta);
 
         const thetaDeg = valNum / 2;
