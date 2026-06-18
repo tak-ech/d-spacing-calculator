@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>d-spacing calculator for powder XRD pattern</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #f4f6f8;
+    }
+
+    h2 {
+      color: #2c3e50;
+    }
+
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 520px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 15px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #2980b9;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+
+    th {
+      background-color: #3498db;
+      color: white;
+      padding: 8px;
+    }
+
+    td {
+      text-align: center;
+      padding: 8px;
+    }
+
+    .error {
+      color: red;
+      font-weight: bold;
+    }
+
+    .footer {
+      margin-top: 20px;
+      font-size: 0.9em;
+      color: #555;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <h2>d-spacing calculator for powder XRD pattern</h2>
+
+    <label>X-ray wavelength λ (Å):</label>
+    <input type="text" id="lambda" value="1.54">
+
+    <label>2θ values (degrees, comma or line separated):</label>
+    <textarea id="twotheta" rows="4" placeholder="e.g. 27.36, 31.45 or line separated"></textarea>
+
+    <button onclick="calculate()">Calculate</button>
+
+    <div id="error" class="error"></div>
+
+    <table id="resultTable" style="display:none;">
+      <thead>
+        <tr>
+          <th>Peak</th>
+          <th>2θ (deg)</th>
+          <th>θ (deg)</th>
+          <th>d-spacing (Å)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="footer">
+      Developed by T. Echigo of Akita University, Japan
+    </div>
+
+  </div>
+
+  <script>
+    function countSigFigs(numStr) {
+      numStr = numStr.trim();
+
+      if (!numStr.includes(".")) {
+        return numStr.replace(/^0+/, "").length;
+      }
+
+      let parts = numStr.split(".");
+      let intPart = parts[0].replace(/^0+/, "");
+      let decPart = parts[1];
+
+      if (intPart === "") return decPart.length;
+      return intPart.length + decPart.length;
+    }
+
+    function toSigFigs(num, sig) {
+      if (num === 0) return 0;
+      let factor = Math.pow(10, sig - Math.floor(Math.log10(Math.abs(num))) - 1);
+      return Math.round(num * factor) / factor;
+    }
+
+    function calculate() {
+      const lambdaStr = document.getElementById("lambda").value;
+      const rawInput = document.getElementById("twotheta").value;
+
+      const lambda = parseFloat(lambdaStr);
+      const lambdaSig = countSigFigs(lambdaStr);
+
+      const table = document.getElementById("resultTable");
+      const tbody = table.querySelector("tbody");
+      const errorDiv = document.getElementById("error");
+
+      tbody.innerHTML = "";
+      errorDiv.textContent = "";
+      table.style.display = "none";
+
+      let values = rawInput.split(/[\n,]+/).filter(v => v.trim() !== "");
+
+      values.forEach((val, i) => {
+        const valNum = parseFloat(val);
+        const sigTheta = countSigFigs(val);
+
+        const sigFinal = Math.min(lambdaSig, sigTheta);
+
+        const thetaDeg = valNum / 2;
+        const thetaRad = thetaDeg * Math.PI / 180;
+
+        if (thetaRad <= 0 || thetaRad >= Math.PI/2) return;
+
+        const dRaw = lambda / (2 * Math.sin(thetaRad));
+        const d = toSigFigs(dRaw, sigFinal);
+
+        const row = `
+          <tr>
+            <td>${i+1}</td>
+            <td>${val}</td>
+            <td>${thetaDeg.toFixed(3)}</td>
+            <td>${d}</td>
+          </tr>
+        `;
+        tbody.innerHTML += row;
+      });
+
+      table.style.display = "table";
+    }
+  </script>
+
+</body>
+</html>
